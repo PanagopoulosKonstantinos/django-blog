@@ -1,37 +1,42 @@
-from django.conf import settings      # πρόσβαση στο AUTH_USER_MODEL
-from django.db import models          # βασικές κλάσεις μοντέλων
-from django.utils import timezone     # timezone-aware ημερομηνίες
+from django.conf import settings
+from django.db import models
 from django.urls import reverse
+from django.utils import timezone
+
 
 class PublishedManager(models.Manager):
     def get_queryset(self):
-        return(
+        return (
             super().get_queryset().filter(status=Post.Status.PUBLISHED)
         )
 
+
 class AdminAuthorManager(models.Manager):
     def get_queryset(self):
-        return(
+        return (
             super().get_queryset().filter(author__username='admin')
         )
 
-# Create your models here.
+
 class Post(models.Model):
     class Status(models.TextChoices):
-        DRAFT = 'DF','Draft'
-        PUBLISHED = 'PB','Published'
+        DRAFT = 'DF', 'Draft'
+        PUBLISHED = 'PB', 'Published'
 
     title = models.CharField(max_length=250)
-    slug = models.SlugField(max_length=250, unique_for_date='publish')
+    slug = models.SlugField(
+        max_length=250,
+        unique_for_date='publish',
+    )
     author = models.ForeignKey(
-        settings.AUTH_USER_MODEL,  # δείχνει στο auth.User (ευέλικτο)
-        on_delete=models.CASCADE,  # διαγραφή user → διαγραφή posts του
-        related_name='blog_posts'  # user.blog_posts.all()
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='blog_posts',
     )
     body = models.TextField()
-    publish = models.DateTimeField(default=timezone.now)  # χρόνος δημοσίευσης
-    created = models.DateTimeField(auto_now_add=True)  # μία φορά, στη δημιουργία
-    updated = models.DateTimeField(auto_now=True)  # σε κάθε save()
+    publish = models.DateTimeField(default=timezone.now)
+    created = models.DateTimeField(auto_now_add=True)
+    updated = models.DateTimeField(auto_now=True)
     status = models.CharField(
         max_length=2,
         choices=Status,
@@ -43,22 +48,21 @@ class Post(models.Model):
     author_admin = AdminAuthorManager()
 
     class Meta:
-        ordering = ['-publish']                    # νεότερα πρώτα (default)
-        verbose_name = "Post"
-        verbose_name_plural = "Posts"
+        ordering = ['-publish']
         indexes = [
-            models.Index(fields=['-publish']),  # index για γρήγορο ordering/filtering
+            models.Index(fields=['-publish']),
         ]
-
 
     def __str__(self):
         return self.title
 
     def get_absolute_url(self):
-        return reverse('blog:post_detail',
-                        kwargs={
-                        'year': self.publish.year,
-                        'month': self.publish.month,
-                        'day': self.publish.day,
-                        'post_slug': self.slug,
-                    })
+        return reverse(
+            'blog:post_detail',
+            args=[
+                self.publish.year,
+                self.publish.month,
+                self.publish.day,
+                self.slug,
+            ]
+        )
