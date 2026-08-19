@@ -21,7 +21,7 @@
   {% endwith %}
 
   {% for comment in comments %}
-    <div class="comment">
+    <div class="comment" id="comment-{{ comment.id }}">
       <p class="info">
         Comment {{ forloop.counter }} by {{ comment.name }}
         {{ comment.created }}

@@ -1,6 +1,6 @@
 from django.core.mail import send_mail
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from django.views.generic import ListView
 
@@ -115,7 +115,6 @@ def post_comment(request, post_id):
         id=post_id,
         status=Post.Status.PUBLISHED
     )
-    comment = None
     # Το σχόλιο υποβλήθηκε
     form = CommentForm(data=request.POST)
     if form.is_valid():
@@ -125,12 +124,15 @@ def post_comment(request, post_id):
         comment.post = post
         # Αποθήκευση στη βάση
         comment.save()
+        # Ανακατεύθυνση στο άρθρο, στο σημείο του νέου σχολίου
+        return redirect(f'{post.get_absolute_url()}#comment-{comment.id}')
+    # Αν η επικύρωση απέτυχε, ξαναδείξε τη φόρμα με τα σφάλματα
     return render(
         request,
         'blog/post/comment.html',
         {
             'post': post,
             'form': form,
-            'comment': comment
+            'comment': None
         }
     )
