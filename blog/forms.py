@@ -7,8 +7,8 @@ class EmailPostForm(forms.Form):
     email = forms.EmailField(required=False)
     to = forms.EmailField(required=True)
     comments = forms.CharField(
-        required=False,
-        widget=forms.Textarea
+        required=False, #το κάνει προαιρετικό
+        widget=forms.Textarea #αλλάζει το πώς εμφανίζεται.
     )
 
 class CommentForm(forms.ModelForm):

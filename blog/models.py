@@ -22,9 +22,9 @@ class Post(models.Model):
         PUBLISHED = 'PB', 'Published'
 
     title = models.CharField(max_length=250)
-    slug = models.SlugField(
+    slug = models.SlugField( #καθολική μοναδικότητα: slug = models.SlugField(max_length=250, unique=True)
         max_length=250,
-        unique_for_date='publish',
+        unique_for_date='publish',#η μοναδικότητα ανά ημερομηνία.
     )
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -55,15 +55,12 @@ class Post(models.Model):
         return self.title
 
     def get_absolute_url(self):
-        return reverse(
-            'blog:post_detail',
-            args=[
-                self.publish.year,
-                self.publish.month,
-                self.publish.day,
-                self.slug,
-            ]
-        )
+        return reverse('blog:post_detail', kwargs={
+            'year': self.publish.year,
+            'month': self.publish.month,
+            'day': self.publish.day,
+            'post_slug': self.slug,
+        })
 
 class Comment(models.Model):
     post = models.ForeignKey(

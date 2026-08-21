@@ -34,3 +34,17 @@
 
   {% include "blog/post/includes/comment_form.html" %}
 {% endblock %}
+
+
+{# μονογραμμικό σχόλιο #}
+
+{% comment %}
+path('<int:id>/', views.post_detail, name='post_detail')
+                        ↑                      ↑
+                   το view              το name (αυτό ψάχνει το {% url %})
+
+{% url 'blog:post_detail' post.id %}
+        └─┬─┘  └────┬────┘
+    namespace    ✗ ΟΧΙ view
+                 ✓ name του path
+{% endcomment %}
