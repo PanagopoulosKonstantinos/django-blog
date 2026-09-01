@@ -2,6 +2,7 @@ from django.conf import settings
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
+from taggit.managers import TaggableManager
 
 
 class PublishedManager(models.Manager):
@@ -21,6 +22,7 @@ class Post(models.Model):
         DRAFT = 'DF', 'Draft'
         PUBLISHED = 'PB', 'Published'
 
+    tags = TaggableManager()
     title = models.CharField(max_length=250)
     slug = models.SlugField( #καθολική μοναδικότητα: slug = models.SlugField(max_length=250, unique=True)
         max_length=250,
@@ -40,6 +42,7 @@ class Post(models.Model):
         choices=Status,
         default=Status.DRAFT,
     )
+
 
     objects = models.Manager()
     published = PublishedManager()
